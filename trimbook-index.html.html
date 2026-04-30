@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0b08" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TrimBook" />
+  <meta name="description" content="TrimBook — Find. Book. Fade. AI-powered barber discovery and booking for Nigeria." />
+  <meta property="og:title" content="TrimBook — Find. Book. Fade." />
+  <meta property="og:description" content="Discover top barbers, book appointments instantly, and pay cashless." />
+  <title>TrimBook — Find. Book. Fade.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #root { height: 100%; width: 100%; overflow: hidden; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0d0b08;
+      color: #f5f0e8;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: contain;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    @media screen and (max-width: 768px) {
+      input, textarea, select { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+/* ═══════════════════════════════════════════
+   TRIMBOOK — Find. Book. Fade.
+   AI-powered barber discovery & booking
+   ═══════════════════════════════════════════ */
+
+/* ── SAMPLE DATA ── */
+const BARBERS = [
+  {
+    id: "b1", name: "Chuka 'The Sculptor' Obi", shop: "Prestige Cuts", location: "Lekki Phase 1, Lagos",
+    rating: 4.9, reviews: 247, yearsExp: 8, verified: true,
+    avatar: "👨🏿‍🦱", bio: "Specializing in precision fades, afro sculpting, and beard artistry. Former lead barber at Tongues & Blades.",
+    styles: ["Low Fade", "Mid Fade", "High Fade", "Afro Sculpt", "Beard Lineup", "Mohawk", "Buzz Cut", "Waves"],
+    services: [
+      { name: "Classic Haircut", price: 5000, duration: 30 },
+      { name: "Fade + Beard Lineup", price: 8000, duration: 45 },
+      { name: "Afro Sculpting", price: 10000, duration: 60 },
+      { name: "Kids Cut", price: 3500, duration: 25 },
+      { name: "Beard Grooming", price: 4000, duration: 20 },
+      { name: "Full Service (Hair + Beard + Hot Towel)", price: 15000, duration: 75 },
+    ],
+    portfolio: ["🎯", "💈", "✨", "🔥", "💎", "👑"],
+    slots: generateSlots("b1"),
+    paymentMethods: ["Transfer", "Card", "Cash"],
+    lat: 6.4281, lng: 3.4537
+  },
+  {
+    id: "b2", name: "Emeka 'FadeMaster' Nwosu", shop: "Sharp Edge Studio", location: "Victoria Island, Lagos",
+    rating: 4.8, reviews: 189, yearsExp: 6, verified: true,
+    avatar: "💈", bio: "Celebrity barber. Known for intricate hair designs and skin fades. Featured in Guardian Life.",
+    styles: ["Skin Fade", "Taper Fade", "Hair Design", "Dreadlock Maintenance", "Cornrows", "Waves", "Crew Cut"],
+    services: [
+      { name: "Signature Fade", price: 7000, duration: 40 },
+      { name: "Hair Design / Art", price: 12000, duration: 60 },
+      { name: "Dreadlock Retwist", price: 15000, duration: 90 },
+      { name: "Cornrows", price: 10000, duration: 75 },
+      { name: "Basic Cut", price: 4500, duration: 25 },
+      { name: "VIP Package", price: 20000, duration: 90 },
+    ],
+    portfolio: ["💫", "🌟", "⚡", "🎨", "💇🏿‍♂️", "🏆"],
+    slots: generateSlots("b2"),
+    paymentMethods: ["Transfer", "Card"],
+    lat: 6.4281, lng: 3.4219
+  },
+  {
+    id: "b3", name: "Tunde Adeyemi", shop: "TrimHouse Abuja", location: "Wuse 2, Abuja",
+    rating: 4.7, reviews: 312, yearsExp: 12, verified: true,
+    avatar: "✂️", bio: "12 years crafting clean cuts. Old-school precision meets modern style. Walk-ins welcome but booking preferred.",
+    styles: ["Low Fade", "Caesar Cut", "Flat Top", "Beard Trim", "Temple Fade", "Buzz Cut", "Executive Cut"],
+    services: [
+      { name: "Executive Cut", price: 6000, duration: 35 },
+      { name: "Low Fade Special", price: 5500, duration: 30 },
+      { name: "Beard Sculpting", price: 4500, duration: 25 },
+      { name: "Hot Towel Shave", price: 5000, duration: 30 },
+      { name: "Father & Son Combo", price: 8000, duration: 50 },
+    ],
+    portfolio: ["🎩", "👔", "💼", "🪒", "🏅", "💯"],
+    slots: generateSlots("b3"),
+    paymentMethods: ["Transfer", "Cash"],
+    lat: 9.0579, lng: 7.4951
+  },
+  {
+    id: "b4", name: "Kelechi 'KCuts' Eze", shop: "Kelechi's Corner", location: "Surulere, Lagos",
+    rating: 4.6, reviews: 156, yearsExp: 5, verified: false,
+    avatar: "🔥", bio: "Affordable quality cuts in the heart of Surulere. Specialize in waves, fades, and everything in between.",
+    styles: ["Mid Fade", "360 Waves", "Low Cut", "Shape Up", "Mohawk Fade", "Buzz Cut"],
+    services: [
+      { name: "Quick Trim", price: 2500, duration: 20 },
+      { name: "Fade Cut", price: 4000, duration: 30 },
+      { name: "Waves Setup", price: 5000, duration: 35 },
+      { name: "Shape Up Only", price: 2000, duration: 15 },
+      { name: "Student Special", price: 3000, duration: 25 },
+    ],
+    portfolio: ["⭐", "💪", "🏠", "🔊", "💯", "🤝"],
+    slots: generateSlots("b4"),
+    paymentMethods: ["Transfer", "Cash"],
+    lat: 6.5059, lng: 3.3509
+  },
+  {
+    id: "b5", name: "Obinna 'OB' Chukwu", shop: "Obsidian Grooming Lounge", location: "Ikeja GRA, Lagos",
+    rating: 4.9, reviews: 98, yearsExp: 4, verified: true,
+    avatar: "🖤", bio: "Luxury grooming experience. Premium products, relaxed atmosphere. By appointment only.",
+    styles: ["Skin Fade", "Taper", "Afro Shape", "Beard Design", "High Top", "Textured Crop"],
+    services: [
+      { name: "Luxury Cut Experience", price: 12000, duration: 45 },
+      { name: "Precision Taper", price: 8000, duration: 35 },
+      { name: "Beard Design", price: 7000, duration: 30 },
+      { name: "The Full OB (Cut + Beard + Facial)", price: 25000, duration: 120 },
+      { name: "Textured Crop", price: 9000, duration: 40 },
+    ],
+    portfolio: ["🖤", "💎", "🥂", "🪞", "👑", "✨"],
+    slots: generateSlots("b5"),
+    paymentMethods: ["Card", "Transfer"],
+    lat: 6.5833, lng: 3.3447
+  },
+  {
+    id: "b6", name: "Yusuf Bello", shop: "YB Barbers", location: "Garki, Abuja",
+    rating: 4.5, reviews: 203, yearsExp: 9, verified: true,
+    avatar: "💪", bio: "No-nonsense cuts at honest prices. Clean, sharp, fast. The neighborhood favourite since 2017.",
+    styles: ["Low Cut", "Fade", "Beard Trim", "Caesar", "Buzz Cut", "Line Up"],
+    services: [
+      { name: "Standard Cut", price: 3000, duration: 20 },
+      { name: "Fade + Lineup", price: 4500, duration: 30 },
+      { name: "Beard Trim", price: 2500, duration: 15 },
+      { name: "Full Grooming", price: 7000, duration: 45 },
+    ],
+    portfolio: ["💈", "⚡", "🎯", "💯", "🤝", "🔥"],
+    slots: generateSlots("b6"),
+    paymentMethods: ["Transfer", "Cash"],
+    lat: 9.0383, lng: 7.4928
+  },
+];
+
+const ALL_STYLES = [...new Set(BARBERS.flatMap(b => b.styles))].sort();
+const LOCATIONS = ["All Locations", "Lagos - Lekki", "Lagos - VI", "Lagos - Surulere", "Lagos - Ikeja", "Abuja - Wuse", "Abuja - Garki"];
+
+function generateSlots(barberId) {
+  const slots = [];
+  const now = new Date();
+  for (let d = 0; d < 14; d++) {
+    const date = new Date(now);
+    date.setDate(now.getDate() + d);
+    if (date.getDay() === 0) continue; // closed Sundays
+    const dateStr = date.toISOString().split("T")[0];
+    const hours = date.getDay() === 6 ? [9,10,11,12,13,14,15] : [9,10,11,12,13,14,15,16,17,18];
+    hours.forEach(h => {
+      const booked = Math.random() < 0.3;
+      slots.push({ date: dateStr, time: `${h.toString().padStart(2,"0")}:00`, booked, barberId });
+    });
+  }
+  return slots;
+}
+
+/* ── HELPERS ── */
+const fmtNGN = (a) => "₦" + a.toLocaleString();
+const fmtDate = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-NG", { weekday: "short", month: "short", day: "numeric" });
+const fmtDateFull = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-NG", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+const fmtTime = (t) => { const [h] = t.split(":").map(Number); return `${h % 12 || 12}:00 ${h >= 12 ? "PM" : "AM"}`; };
+const today = () => new Date().toISOString().split("T")[0];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* ── STYLE MATCHING AI ── */
+const STYLE_KEYWORDS = {
+  "fade": ["Low Fade", "Mid Fade", "High Fade", "Skin Fade", "Taper Fade", "Mohawk Fade", "Temple Fade"],
+  "low": ["Low Fade", "Low Cut"],
+  "mid": ["Mid Fade"],
+  "high": ["High Fade", "High Top"],
+  "skin": ["Skin Fade"],
+  "taper": ["Taper Fade", "Taper"],
+  "afro": ["Afro Sculpt", "Afro Shape"],
+  "beard": ["Beard Lineup", "Beard Trim", "Beard Grooming", "Beard Sculpting", "Beard Design"],
+  "waves": ["Waves", "360 Waves"],
+  "mohawk": ["Mohawk", "Mohawk Fade"],
+  "buzz": ["Buzz Cut"],
+  "dread": ["Dreadlock Maintenance"],
+  "cornrow": ["Cornrows"],
+  "design": ["Hair Design"],
+  "art": ["Hair Design"],
+  "pattern": ["Hair Design"],
+  "caesar": ["Caesar Cut", "Caesar"],
+  "crop": ["Textured Crop"],
+  "flat": ["Flat Top"],
+  "line": ["Beard Lineup", "Line Up", "Shape Up"],
+  "shape": ["Shape Up", "Afro Shape"],
+  "executive": ["Executive Cut"],
+  "luxury": ["Luxury Cut Experience", "VIP Package", "The Full OB (Cut + Beard + Facial)"],
+  "cheap": ["Quick Trim", "Standard Cut", "Student Special", "Shape Up Only"],
+  "affordable": ["Quick Trim", "Standard Cut", "Student Special", "Basic Cut"],
+  "kid": ["Kids Cut", "Father & Son Combo"],
+  "child": ["Kids Cut"],
+};
+
+function matchStyles(query) {
+  const q = query.toLowerCase();
+  const matched = new Set();
+  Object.entries(STYLE_KEYWORDS).forEach(([kw, styles]) => {
+    if (q.includes(kw)) styles.forEach(s => matched.add(s));
+  });
+  return [...matched];
+}
+
+function scoreBarber(barber, matchedStyles, query) {
+  let score = 0;
+  const q = query.toLowerCase();
+  // Style match
+  matchedStyles.forEach(s => { if (barber.styles.includes(s)) score += 10; });
+  // Service name match
+  barber.services.forEach(svc => { if (matchedStyles.some(ms => svc.name.toLowerCase().includes(ms.toLowerCase()))) score += 5; });
+  // Location mention
+  if (q.includes("lekki") && barber.location.includes("Lekki")) score += 8;
+  if (q.includes("vi") && barber.location.includes("Victoria")) score += 8;
+  if (q.includes("surulere") && barber.location.includes("Surulere")) score += 8;
+  if (q.includes("ikeja") && barber.location.includes("Ikeja")) score += 8;
+  if (q.includes("abuja") && barber.location.includes("Abuja")) score += 8;
+  if (q.includes("wuse") && barber.location.includes("Wuse")) score += 8;
+  if (q.includes("garki") && barber.location.includes("Garki")) score += 8;
+  // Price preference
+  if ((q.includes("cheap") || q.includes("affordable") || q.includes("budget")) && barber.services.some(s => s.price <= 4000)) score += 6;
+  if ((q.includes("luxury") || q.includes("premium") || q.includes("vip")) && barber.services.some(s => s.price >= 10000)) score += 6;
+  // Rating boost
+  score += barber.rating * 2;
+  // Availability boost
+  const todaySlots = barber.slots.filter(s => s.date === today() && !s.booked);
+  if (q.includes("today") && todaySlots.length > 0) score += 5;
+  if (q.includes("now") && todaySlots.length > 0) score += 7;
+  return score;
+}
+
+/* ═══════════════════════════════════════════
+   COMPONENTS
+   ═══════════════════════════════════════════ */
+
+/* ── Star Rating ── */
+function Stars({ rating, size = 14 }) {
+  return (
+    <span style={{ fontSize: size, letterSpacing: 1 }}>
+      {[1,2,3,4,5].map(i => (
+        <span key={i} style={{ color: i <= Math.round(rating) ? "#D4A017" : "var(--muted)" }}>★</span>
+      ))}
+    </span>
+  );
+}
+
+/* ── Barber Card ── */
+function BarberCard({ barber, onSelect, matchScore }) {
+  const cheapest = Math.min(...barber.services.map(s => s.price));
+  const todayOpen = barber.slots.filter(s => s.date === today() && !s.booked).length;
+  return (
+    <div onClick={() => onSelect(barber)} style={{
+      padding: 18, borderRadius: 16, cursor: "pointer",
+      background: "linear-gradient(135deg, var(--card), var(--card-hover))",
+      border: "1px solid var(--border)", transition: "all 0.25s",
+      position: "relative", overflow: "hidden",
+    }}
+    onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--gold)"; e.currentTarget.style.transform = "translateY(-2px)"; }}
+    onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--border)"; e.currentTarget.style.transform = "translateY(0)"; }}
+    >
+      {matchScore > 0 && (
+        <div style={{ position: "absolute", top: 12, right: 12, padding: "3px 10px", borderRadius: 8, background: "var(--gold-soft)", color: "var(--gold)", fontSize: 11, fontWeight: 700, letterSpacing: 0.5 }}>
+          {matchScore}% MATCH
+        </div>
+      )}
+      <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
+        <div style={{ width: 56, height: 56, borderRadius: 14, background: "var(--gold-soft)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, flexShrink: 0 }}>{barber.avatar}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+            <span style={{ fontSize: 16, fontWeight: 700, color: "var(--text)", fontFamily: "var(--font-display)" }}>{barber.name}</span>
+            {barber.verified && <span style={{ fontSize: 10, padding: "2px 7px", borderRadius: 6, background: "rgba(34,197,94,0.15)", color: "#22c55e", fontWeight: 600 }}>✓ VERIFIED</span>}
+          </div>
+          <div style={{ fontSize: 13, color: "var(--text-sec)", marginTop: 2 }}>{barber.shop} · {barber.location}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6 }}>
+            <Stars rating={barber.rating} />
+            <span style={{ fontSize: 12, color: "var(--text-sec)" }}>{barber.rating} ({barber.reviews})</span>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 8 }}>
+            {barber.styles.slice(0, 4).map(s => (
+              <span key={s} style={{ fontSize: 11, padding: "3px 9px", borderRadius: 8, background: "var(--surface)", color: "var(--text-sec)", border: "1px solid var(--border)" }}>{s}</span>
+            ))}
+            {barber.styles.length > 4 && <span style={{ fontSize: 11, padding: "3px 9px", borderRadius: 8, color: "var(--muted)" }}>+{barber.styles.length - 4}</span>}
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10 }}>
+            <span style={{ fontSize: 13, color: "var(--gold)", fontWeight: 700 }}>From {fmtNGN(cheapest)}</span>
+            {todayOpen > 0 && <span style={{ fontSize: 11, color: "#22c55e", fontWeight: 600 }}>🟢 {todayOpen} slots today</span>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Barber Profile Full View ── */
+function BarberProfile({ barber, onBack, onBook }) {
+  const [tab, setTab] = useState("services");
+  return (
+    <div style={{ animation: "slideUp 0.3s ease" }}>
+      {/* Header */}
+      <div style={{ padding: "20px 20px 24px", background: "linear-gradient(180deg, var(--gold-soft), transparent)", borderBottom: "1px solid var(--border)" }}>
+        <button onClick={onBack} style={backBtn}>← Back</button>
+        <div style={{ display: "flex", gap: 16, alignItems: "flex-start", marginTop: 14 }}>
+          <div style={{ width: 72, height: 72, borderRadius: 18, background: "var(--card)", border: "2px solid var(--gold)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 36, flexShrink: 0 }}>{barber.avatar}</div>
+          <div>
+            <h2 style={{ margin: 0, fontSize: 20, fontFamily: "var(--font-display)", color: "var(--text)" }}>{barber.name}</h2>
+            <div style={{ fontSize: 13, color: "var(--text-sec)", marginTop: 2 }}>{barber.shop}</div>
+            <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 1 }}>📍 {barber.location}</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6 }}>
+              <Stars rating={barber.rating} size={16} />
+              <span style={{ fontSize: 13, color: "var(--text-sec)" }}>{barber.rating} · {barber.reviews} reviews · {barber.yearsExp}yr exp</span>
+            </div>
+          </div>
+        </div>
+        <p style={{ fontSize: 14, color: "var(--text-sec)", lineHeight: 1.6, marginTop: 14, padding: 0 }}>{barber.bio}</p>
+        {/* Styles */}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 12 }}>
+          {barber.styles.map(s => (
+            <span key={s} style={{ fontSize: 12, padding: "4px 12px", borderRadius: 20, background: "var(--card)", border: "1px solid var(--gold-border)", color: "var(--gold)", fontWeight: 500 }}>{s}</span>
+          ))}
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div style={{ display: "flex", borderBottom: "1px solid var(--border)" }}>
+        {["services", "portfolio", "reviews"].map(t => (
+          <button key={t} onClick={() => setTab(t)} style={{
+            flex: 1, padding: "13px 0", fontSize: 13, fontWeight: tab === t ? 700 : 400,
+            color: tab === t ? "var(--gold)" : "var(--muted)", background: "transparent", border: "none",
+            borderBottom: tab === t ? "2px solid var(--gold)" : "2px solid transparent",
+            cursor: "pointer", fontFamily: "var(--font)", textTransform: "capitalize",
+          }}>{t}</button>
+        ))}
+      </div>
+
+      <div style={{ padding: 20 }}>
+        {tab === "services" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {barber.services.map((svc, i) => (
+              <div key={i} style={{
+                display: "flex", justifyContent: "space-between", alignItems: "center",
+                padding: 16, borderRadius: 14, background: "var(--card)", border: "1px solid var(--border)",
+              }}>
+                <div>
+                  <div style={{ fontSize: 15, fontWeight: 600, color: "var(--text)" }}>{svc.name}</div>
+                  <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 3 }}>⏱ {svc.duration} min</div>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <div style={{ fontSize: 16, fontWeight: 700, color: "var(--gold)", fontFamily: "var(--font-display)" }}>{fmtNGN(svc.price)}</div>
+                  <button onClick={() => onBook(barber, svc)} style={{
+                    marginTop: 6, padding: "6px 16px", borderRadius: 8, border: "none",
+                    background: "var(--gold)", color: "#1a1207", fontSize: 12, fontWeight: 700,
+                    cursor: "pointer", fontFamily: "var(--font-display)",
+                  }}>Book</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {tab === "portfolio" && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
+            {barber.portfolio.map((p, i) => (
+              <div key={i} style={{
+                aspectRatio: "1", borderRadius: 14, background: "linear-gradient(135deg, var(--card), var(--surface))",
+                border: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 40,
+              }}>{p}</div>
+            ))}
+            <div style={{
+              aspectRatio: "1", borderRadius: 14, border: "1px dashed var(--border)",
+              display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, color: "var(--muted)",
+            }}>📷 Photos coming soon</div>
+          </div>
+        )}
+        {tab === "reviews" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {[
+              { name: "Adebayo O.", rating: 5, text: "Best fade in Lagos. Worth every naira. Clean shop, great vibes.", date: "2 weeks ago" },
+              { name: "Chisom N.", rating: 5, text: "Been coming here for 6 months. Consistent quality every single time.", date: "1 month ago" },
+              { name: "Femi A.", rating: 4, text: "Really good cut but had to wait 20 minutes past my slot. Otherwise excellent.", date: "1 month ago" },
+            ].map((r, i) => (
+              <div key={i} style={{ padding: 16, borderRadius: 14, background: "var(--card)", border: "1px solid var(--border)" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text)" }}>{r.name}</span>
+                  <span style={{ fontSize: 11, color: "var(--muted)" }}>{r.date}</span>
+                </div>
+                <Stars rating={r.rating} size={12} />
+                <p style={{ fontSize: 13, color: "var(--text-sec)", lineHeight: 1.5, marginTop: 6 }}>{r.text}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ── Booking Flow ── */
+function BookingFlow({ barber, service, onBack, onConfirm }) {
+  const [step, setStep] = useState(1); // 1=date, 2=time, 3=payment, 4=confirmed
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedTime, setSelectedTime] = useState(null);
+  const [payMethod, setPayMethod] = useState(null);
+  const [notes, setNotes] = useState("");
+  const [cardNum, setCardNum] = useState("");
+
+  const dates = useMemo(() => {
+    const unique = [...new Set(barber.slots.map(s => s.date))];
+    return unique.slice(0, 10);
+  }, [barber]);
+
+  const times = useMemo(() => {
+    if (!selectedDate) return [];
+    return barber.slots.filter(s => s.date === selectedDate).sort((a, b) => a.time.localeCompare(b.time));
+  }, [barber, selectedDate]);
+
+  const confirm = () => {
+    onConfirm({ barber, service, date: selectedDate, time: selectedTime, payMethod, notes, id: uid() });
+    setStep(4);
+  };
+
+  return (
+    <div style={{ animation: "slideUp 0.3s ease" }}>
+      <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", gap: 12 }}>
+        {step < 4 && <button onClick={step === 1 ? onBack : () => setStep(step - 1)} style={backBtn}>←</button>}
+        <div>
+          <h2 style={{ margin: 0, fontSize: 18, fontFamily: "var(--font-display)", color: "var(--text)" }}>
+            {step === 4 ? "Booking Confirmed! ✅" : "Book Appointment"}
+          </h2>
+          <div style={{ fontSize: 12, color: "var(--text-sec)" }}>{barber.name} · {service.name}</div>
+        </div>
+      </div>
+
+      {/* Progress */}
+      {step < 4 && (
+        <div style={{ display: "flex", gap: 4, padding: "16px 20px 0" }}>
+          {[1,2,3].map(s => (
+            <div key={s} style={{ flex: 1, height: 4, borderRadius: 2, background: s <= step ? "var(--gold)" : "var(--border)", transition: "background 0.3s" }} />
+          ))}
+        </div>
+      )}
+
+      <div style={{ padding: 20 }}>
+        {/* Step 1: Date */}
+        {step === 1 && (
+          <div style={{ animation: "fadeUp 0.25s ease" }}>
+            <h3 style={stepTitle}>📅 Select a Date</h3>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
+              {dates.map(d => {
+                const available = barber.slots.filter(s => s.date === d && !s.booked).length;
+                const isToday = d === today();
+                return (
+                  <button key={d} onClick={() => { setSelectedDate(d); setSelectedTime(null); setStep(2); }} style={{
+                    padding: 14, borderRadius: 14, border: `1px solid ${selectedDate === d ? "var(--gold)" : "var(--border)"}`,
+                    background: selectedDate === d ? "var(--gold-soft)" : "var(--card)", cursor: available > 0 ? "pointer" : "default",
+                    opacity: available > 0 ? 1 : 0.4, fontFamily: "var(--font)", textAlign: "center",
+                  }} disabled={available === 0}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: isToday ? "var(--gold)" : "var(--text)" }}>{isToday ? "Today" : fmtDate(d)}</div>
+                    <div style={{ fontSize: 11, color: available > 0 ? "#22c55e" : "var(--muted)", marginTop: 4 }}>{available > 0 ? `${available} slots` : "Full"}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Step 2: Time */}
+        {step === 2 && (
+          <div style={{ animation: "fadeUp 0.25s ease" }}>
+            <h3 style={stepTitle}>🕐 Pick a Time — {fmtDate(selectedDate)}</h3>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
+              {times.map(s => (
+                <button key={s.time} onClick={() => { if (!s.booked) { setSelectedTime(s.time); setStep(3); } }} disabled={s.booked} style={{
+                  padding: "14px 0", borderRadius: 12, border: `1px solid ${selectedTime === s.time ? "var(--gold)" : s.booked ? "var(--border)" : "var(--border)"}`,
+                  background: selectedTime === s.time ? "var(--gold-soft)" : s.booked ? "var(--surface)" : "var(--card)",
+                  cursor: s.booked ? "default" : "pointer", opacity: s.booked ? 0.35 : 1, fontFamily: "var(--font)",
+                  fontSize: 14, fontWeight: 600, color: selectedTime === s.time ? "var(--gold)" : s.booked ? "var(--muted)" : "var(--text)",
+                  textDecoration: s.booked ? "line-through" : "none",
+                }}>{fmtTime(s.time)}</button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Step 3: Payment + Confirm */}
+        {step === 3 && (
+          <div style={{ animation: "fadeUp 0.25s ease" }}>
+            {/* Summary */}
+            <div style={{ padding: 18, borderRadius: 16, background: "linear-gradient(135deg, var(--gold-soft), transparent)", border: "1px solid var(--gold-border)", marginBottom: 20 }}>
+              <div style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1 }}>Booking Summary</div>
+              <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: "var(--text-sec)", fontSize: 14 }}>Barber</span><span style={{ color: "var(--text)", fontWeight: 600, fontSize: 14 }}>{barber.name}</span></div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: "var(--text-sec)", fontSize: 14 }}>Service</span><span style={{ color: "var(--text)", fontWeight: 600, fontSize: 14 }}>{service.name}</span></div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: "var(--text-sec)", fontSize: 14 }}>Date</span><span style={{ color: "var(--text)", fontWeight: 600, fontSize: 14 }}>{fmtDateFull(selectedDate)}</span></div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: "var(--text-sec)", fontSize: 14 }}>Time</span><span style={{ color: "var(--text)", fontWeight: 600, fontSize: 14 }}>{fmtTime(selectedTime)}</span></div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: "var(--text-sec)", fontSize: 14 }}>Duration</span><span style={{ color: "var(--text)", fontWeight: 600, fontSize: 14 }}>{service.duration} min</span></div>
+                <div style={{ height: 1, background: "var(--border)", margin: "6px 0" }} />
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span style={{ color: "var(--text)", fontSize: 16, fontWeight: 700 }}>Total</span><span style={{ color: "var(--gold)", fontSize: 20, fontWeight: 800, fontFamily: "var(--font-display)" }}>{fmtNGN(service.price)}</span></div>
+              </div>
+            </div>
+
+            {/* Payment */}
+            <h3 style={stepTitle}>💳 Payment Method</h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 20 }}>
+              {["Bank Transfer", "Card Payment", "Pay at Shop"].map(m => (
+                <button key={m} onClick={() => setPayMethod(m)} style={{
+                  display: "flex", alignItems: "center", gap: 12, padding: 16, borderRadius: 14,
+                  border: `1px solid ${payMethod === m ? "var(--gold)" : "var(--border)"}`,
+                  background: payMethod === m ? "var(--gold-soft)" : "var(--card)", cursor: "pointer",
+                  fontFamily: "var(--font)", textAlign: "left",
+                }}>
+                  <div style={{ width: 40, height: 40, borderRadius: 10, background: "var(--surface)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>
+                    {m === "Bank Transfer" ? "🏦" : m === "Card Payment" ? "💳" : "💵"}
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: payMethod === m ? "var(--gold)" : "var(--text)" }}>{m}</div>
+                    <div style={{ fontSize: 11, color: "var(--muted)" }}>
+                      {m === "Bank Transfer" ? "Pay via bank transfer" : m === "Card Payment" ? "Debit/credit card" : "Pay cash when you arrive"}
+                    </div>
+                  </div>
+                  <div style={{ marginLeft: "auto", width: 20, height: 20, borderRadius: 10, border: `2px solid ${payMethod === m ? "var(--gold)" : "var(--border)"}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    {payMethod === m && <div style={{ width: 10, height: 10, borderRadius: 5, background: "var(--gold)" }} />}
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {payMethod === "Card Payment" && (
+              <div style={{ marginBottom: 20 }}>
+                <input value={cardNum} onChange={e => setCardNum(e.target.value)} placeholder="Card number" style={inputStyle} />
+                <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
+                  <input placeholder="MM/YY" style={{ ...inputStyle, flex: 1 }} />
+                  <input placeholder="CVV" style={{ ...inputStyle, width: 100 }} />
+                </div>
+              </div>
+            )}
+
+            {payMethod === "Bank Transfer" && (
+              <div style={{ padding: 16, borderRadius: 14, background: "var(--card)", border: "1px solid var(--border)", marginBottom: 20 }}>
+                <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>Transfer to:</div>
+                <div style={{ fontSize: 14, color: "var(--text)", fontWeight: 600 }}>{barber.shop}</div>
+                <div style={{ fontSize: 13, color: "var(--text-sec)" }}>GTBank · 012 345 6789</div>
+                <div style={{ fontSize: 13, color: "var(--gold)", marginTop: 6 }}>Amount: {fmtNGN(service.price)}</div>
+              </div>
+            )}
+
+            {/* Notes */}
+            <textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="Any special requests? (optional)" rows={3} style={{ ...inputStyle, resize: "none", fontFamily: "var(--font)" }} />
+
+            <button onClick={confirm} disabled={!payMethod} style={{
+              ...primaryBtn, marginTop: 16, opacity: payMethod ? 1 : 0.4,
+            }}>Confirm Booking — {fmtNGN(service.price)}</button>
+          </div>
+        )}
+
+        {/* Step 4: Confirmed */}
+        {step === 4 && (
+          <div style={{ textAlign: "center", animation: "fadeUp 0.4s ease", paddingTop: 20 }}>
+            <div style={{ fontSize: 64, marginBottom: 16 }}>✅</div>
+            <h3 style={{ fontSize: 24, fontFamily: "var(--font-display)", color: "var(--gold)", margin: "0 0 8px" }}>You're Booked!</h3>
+            <p style={{ color: "var(--text-sec)", fontSize: 14, lineHeight: 1.6, marginBottom: 24 }}>
+              {service.name} with {barber.name}<br />
+              {fmtDateFull(selectedDate)} at {fmtTime(selectedTime)}<br />
+              📍 {barber.location}
+            </p>
+            <div style={{ padding: 16, borderRadius: 14, background: "var(--card)", border: "1px solid var(--border)", marginBottom: 20 }}>
+              <div style={{ fontSize: 12, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1 }}>Booking Reference</div>
+              <div style={{ fontSize: 24, fontWeight: 800, fontFamily: "var(--font-display)", color: "var(--gold)", marginTop: 6, letterSpacing: 2 }}>TB-{uid().toUpperCase().slice(0,8)}</div>
+            </div>
+            <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.5 }}>
+              A confirmation has been sent. You can cancel up to 2 hours before your appointment.
+            </p>
+            <button onClick={onBack} style={{ ...primaryBtn, marginTop: 20 }}>Back to Home</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ── My Bookings ── */
+function MyBookings({ bookings, onBack }) {
+  return (
+    <div style={{ animation: "slideUp 0.3s ease" }}>
+      <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", gap: 12 }}>
+        <button onClick={onBack} style={backBtn}>←</button>
+        <h2 style={{ margin: 0, fontSize: 18, fontFamily: "var(--font-display)", color: "var(--text)" }}>My Bookings</h2>
+      </div>
+      <div style={{ padding: 20, display: "flex", flexDirection: "column", gap: 12 }}>
+        {bookings.length === 0 && (
+          <div style={{ textAlign: "center", padding: 40, color: "var(--muted)" }}>
+            <div style={{ fontSize: 48, marginBottom: 12 }}>💈</div>
+            <p style={{ fontSize: 14 }}>No bookings yet. Find a barber and book your first cut!</p>
+          </div>
+        )}
+        {bookings.map((b, i) => (
+          <div key={i} style={{ padding: 16, borderRadius: 14, background: "var(--card)", border: "1px solid var(--border)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: "var(--text)" }}>{b.service.name}</div>
+                <div style={{ fontSize: 13, color: "var(--text-sec)", marginTop: 3 }}>{b.barber.name} · {b.barber.shop}</div>
+                <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 2 }}>📍 {b.barber.location}</div>
+              </div>
+              <span style={{ padding: "4px 10px", borderRadius: 8, background: "rgba(34,197,94,0.15)", color: "#22c55e", fontSize: 11, fontWeight: 700 }}>CONFIRMED</span>
+            </div>
+            <div style={{ display: "flex", gap: 16, marginTop: 12, paddingTop: 12, borderTop: "1px solid var(--border)" }}>
+              <span style={{ fontSize: 13, color: "var(--text-sec)" }}>📅 {fmtDate(b.date)}</span>
+              <span style={{ fontSize: 13, color: "var(--text-sec)" }}>🕐 {fmtTime(b.time)}</span>
+              <span style={{ fontSize: 13, color: "var(--gold)", fontWeight: 700 }}>{fmtNGN(b.service.price)}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   MAIN APP
+   ═══════════════════════════════════════════ */
+function TrimBook() {
+  const [mode, setMode] = useState(null); // null = choose role | customer | stylist
+  const [view, setView] = useState("home"); // customer: home, profile, booking, mybookings | stylist: s_today, s_bookings, s_slots, s_services, s_earnings, s_profile
+  const [selectedBarber, setSelectedBarber] = useState(null);
+  const [selectedService, setSelectedService] = useState(null);
+  const [bookings, setBookings] = useState([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterStyle, setFilterStyle] = useState("All Styles");
+  const [filterLocation, setFilterLocation] = useState("All Locations");
+  const [sortBy, setSortBy] = useState("rating");
+  const [showAI, setShowAI] = useState(false);
+  const [aiQuery, setAiQuery] = useState("");
+  const [aiResults, setAiResults] = useState(null);
+  const searchRef = useRef(null);
+
+  // ── Stylist state (using barber[0] as the logged-in stylist) ──
+  const [myBarber, setMyBarber] = useState(() => JSON.parse(JSON.stringify(BARBERS[0])));
+  const [stylistBookings, setStylistBookings] = useState(() => {
+    // Generate sample incoming bookings
+    const names = ["Adebayo O.", "Chisom N.", "Femi A.", "Taiwo B.", "Uche E.", "Damilola K.", "Ibrahim M.", "Jide S."];
+    const sampleBookings = [];
+    const b = BARBERS[0];
+    for (let i = 0; i < 6; i++) {
+      const d = new Date(); d.setDate(d.getDate() + Math.floor(Math.random() * 7));
+      const hrs = [9,10,11,12,13,14,15,16,17];
+      sampleBookings.push({
+        id: uid(),
+        customerName: names[i % names.length],
+        service: b.services[Math.floor(Math.random() * b.services.length)],
+        date: d.toISOString().split("T")[0],
+        time: `${hrs[Math.floor(Math.random() * hrs.length)].toString().padStart(2,"0")}:00`,
+        status: i < 4 ? "confirmed" : i < 5 ? "pending" : "completed",
+        payMethod: ["Bank Transfer", "Card Payment", "Pay at Shop"][Math.floor(Math.random() * 3)],
+        notes: i === 0 ? "First time customer" : i === 2 ? "Wants extra sharp lineup" : "",
+      });
+    }
+    return sampleBookings.sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+  });
+  const [editingService, setEditingService] = useState(null);
+  const [newService, setNewService] = useState({ name: "", price: "", duration: "" });
+  const [selectedSlotDate, setSelectedSlotDate] = useState(today());
+
+  // ── Filter & Sort ──
+  const filtered = useMemo(() => {
+    let list = [...BARBERS];
+    if (filterStyle !== "All Styles") list = list.filter(b => b.styles.includes(filterStyle));
+    if (filterLocation !== "All Locations") {
+      list = list.filter(b => {
+        if (filterLocation.includes("Lekki")) return b.location.includes("Lekki");
+        if (filterLocation.includes("VI")) return b.location.includes("Victoria");
+        if (filterLocation.includes("Surulere")) return b.location.includes("Surulere");
+        if (filterLocation.includes("Ikeja")) return b.location.includes("Ikeja");
+        if (filterLocation.includes("Wuse")) return b.location.includes("Wuse");
+        if (filterLocation.includes("Garki")) return b.location.includes("Garki");
+        return true;
+      });
+    }
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(b =>
+        b.name.toLowerCase().includes(q) || b.shop.toLowerCase().includes(q) ||
+        b.location.toLowerCase().includes(q) || b.styles.some(s => s.toLowerCase().includes(q))
+      );
+    }
+    if (sortBy === "rating") list.sort((a, b) => b.rating - a.rating);
+    else if (sortBy === "price") list.sort((a, b) => Math.min(...a.services.map(s => s.price)) - Math.min(...b.services.map(s => s.price)));
+    else if (sortBy === "reviews") list.sort((a, b) => b.reviews - a.reviews);
+    return list;
+  }, [filterStyle, filterLocation, searchQuery, sortBy]);
+
+  // ── AI Style Match ──
+  const handleAISearch = useCallback(() => {
+    if (!aiQuery.trim()) return;
+    const matched = matchStyles(aiQuery);
+    const scored = BARBERS.map(b => ({ barber: b, score: scoreBarber(b, matched, aiQuery) }))
+      .filter(x => x.score > 0)
+      .sort((a, b) => b.score - a.score);
+    const maxScore = scored.length > 0 ? scored[0].score : 1;
+    setAiResults(scored.map(x => ({ ...x, pct: Math.min(99, Math.round(x.score / maxScore * 100)) })));
+  }, [aiQuery]);
+
+  const handleBook = (barber, service) => {
+    setSelectedBarber(barber);
+    setSelectedService(service);
+    setView("booking");
+  };
+
+  const handleConfirmBooking = (booking) => {
+    setBookings(prev => [booking, ...prev]);
+  };
+
+  return (
+    <div style={{
+      maxWidth: 480, margin: "0 auto", height: "100vh", display: "flex", flexDirection: "column",
+      background: "var(--bg)", fontFamily: "var(--font)", color: "var(--text)", position: "relative", overflow: "hidden",
+    }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+        :root {
+          --font: 'DM Sans', sans-serif;
+          --font-display: 'Playfair Display', serif;
+          --bg: #0d0b08;
+          --surface: #161310;
+          --card: #1c1814;
+          --card-hover: #221e18;
+          --border: #2a2520;
+          --gold: #D4A017;
+          --gold-soft: rgba(212,160,23,0.1);
+          --gold-border: rgba(212,160,23,0.25);
+          --text: #f5f0e8;
+          --text-sec: #a89e8e;
+          --muted: #6b5f4f;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #0d0b08; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes shimmer { 0% { background-position: -200px 0; } 100% { background-position: 200px 0; } }
+        input::placeholder, textarea::placeholder { color: var(--muted); }
+        input:focus, textarea:focus { outline: none; border-color: var(--gold) !important; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+      `}</style>
+
+      {/* ═══ ROLE SELECTION SCREEN ═══ */}
+      {mode === null ? (
+        <div style={{
+          flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+          padding: 30, textAlign: "center", animation: "fadeUp 0.6s ease",
+          background: "radial-gradient(ellipse at 50% 30%, rgba(212,160,23,0.08) 0%, transparent 60%)",
+        }}>
+          {/* Logo */}
+          <div style={{
+            width: 100, height: 100, borderRadius: 28, display: "flex", alignItems: "center", justifyContent: "center",
+            fontSize: 52, marginBottom: 24,
+            background: "linear-gradient(135deg, var(--card), var(--surface))",
+            border: "2px solid var(--gold-border)",
+            boxShadow: "0 12px 40px rgba(212,160,23,0.15)",
+          }}>✂️</div>
+
+          <h1 style={{
+            fontSize: 42, fontWeight: 900, fontFamily: "var(--font-display)", color: "var(--gold)",
+            letterSpacing: -1, margin: "0 0 6px", lineHeight: 1,
+          }}>TrimBook</h1>
+          <p style={{ fontSize: 14, color: "var(--muted)", letterSpacing: 3, textTransform: "uppercase", marginBottom: 8 }}>Find. Book. Fade.</p>
+          <p style={{ fontSize: 15, color: "var(--text-sec)", lineHeight: 1.6, maxWidth: 320, marginBottom: 44 }}>
+            The smartest way to discover barbers, book appointments, and look your best.
+          </p>
+
+          {/* Role Cards */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 16, width: "100%", maxWidth: 360 }}>
+            {/* Customer */}
+            <button onClick={() => { setMode("customer"); setView("home"); }} style={{
+              padding: 24, borderRadius: 20, cursor: "pointer", textAlign: "left",
+              background: "linear-gradient(135deg, var(--card), var(--card-hover))",
+              border: "1px solid var(--border)", transition: "all 0.25s",
+              display: "flex", alignItems: "center", gap: 18, fontFamily: "var(--font)",
+            }}
+            onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--gold)"; e.currentTarget.style.transform = "translateY(-2px)"; }}
+            onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--border)"; e.currentTarget.style.transform = "translateY(0)"; }}
+            >
+              <div style={{
+                width: 60, height: 60, borderRadius: 16, flexShrink: 0,
+                background: "var(--gold-soft)", border: "1px solid var(--gold-border)",
+                display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30,
+              }}>👤</div>
+              <div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text)", fontFamily: "var(--font-display)" }}>I need a haircut</div>
+                <div style={{ fontSize: 13, color: "var(--text-sec)", marginTop: 4, lineHeight: 1.4 }}>Find barbers, browse styles, book appointments, and pay — all in one place.</div>
+              </div>
+              <div style={{ fontSize: 20, color: "var(--gold)", flexShrink: 0 }}>→</div>
+            </button>
+
+            {/* Stylist */}
+            <button onClick={() => { setMode("stylist"); setView("s_today"); }} style={{
+              padding: 24, borderRadius: 20, cursor: "pointer", textAlign: "left",
+              background: "linear-gradient(135deg, var(--card), var(--card-hover))",
+              border: "1px solid var(--border)", transition: "all 0.25s",
+              display: "flex", alignItems: "center", gap: 18, fontFamily: "var(--font)",
+            }}
+            onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--gold)"; e.currentTarget.style.transform = "translateY(-2px)"; }}
+            onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--border)"; e.currentTarget.style.transform = "translateY(0)"; }}
+            >
+              <div style={{
+                width: 60, height: 60, borderRadius: 16, flexShrink: 0,
+                background: "var(--gold-soft)", border: "1px solid var(--gold-border)",
+                display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30,
+              }}>💈</div>
+              <div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text)", fontFamily: "var(--font-display)" }}>I'm a stylist</div>
+                <div style={{ fontSize: 13, color: "var(--text-sec)", marginTop: 4, lineHeight: 1.4 }}>Manage your bookings, set availability, list services, and grow your clientele.</div>
+              </div>
+              <div style={{ fontSize: 20, color: "var(--gold)", flexShrink: 0 }}>→</div>
+            </button>
+          </div>
+
+          {/* Footer */}
+          <div style={{ marginTop: 40, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+            <div style={{ display: "flex", gap: 16 }}>
+              {["🤖 AI Matching", "📅 Instant Booking", "💳 Cashless Pay"].map(f => (
+                <span key={f} style={{ fontSize: 11, color: "var(--muted)" }}>{f}</span>
+              ))}
+            </div>
+            <p style={{ fontSize: 11, color: "var(--muted)", marginTop: 4 }}>Lagos · Abuja · Coming to more cities</p>
+          </div>
+        </div>
+      ) : (
+      <>
+
+      {/* ═══ HEADER ═══ */}
+      <div style={{
+        display: "flex", justifyContent: "space-between", alignItems: "center",
+        padding: "14px 20px", borderBottom: "1px solid var(--border)", background: "var(--bg)", zIndex: 20, flexShrink: 0,
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }} onClick={() => { setView(mode === "customer" ? "home" : "s_today"); setShowAI(false); setAiResults(null); }}>
+          <span style={{ fontSize: 24 }}>✂️</span>
+          <div>
+            <span style={{ fontSize: 20, fontWeight: 800, fontFamily: "var(--font-display)", color: "var(--gold)", letterSpacing: -0.5 }}>TrimBook</span>
+            <div style={{ fontSize: 10, color: "var(--muted)", letterSpacing: 2, textTransform: "uppercase" }}>{mode === "customer" ? "Find. Book. Fade." : "Stylist Dashboard"}</div>
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          {/* Mode toggle */}
+          <button onClick={() => {
+            const newMode = mode === "customer" ? "stylist" : "customer";
+            setMode(newMode);
+            setView(newMode === "customer" ? "home" : "s_today");
+            setShowAI(false); setAiResults(null);
+          }} style={{
+            padding: "6px 12px", borderRadius: 8, fontSize: 11, fontWeight: 700, cursor: "pointer",
+            fontFamily: "var(--font)", letterSpacing: 0.5,
+            border: `1px solid ${mode === "stylist" ? "var(--gold-border)" : "var(--border)"}`,
+            background: mode === "stylist" ? "var(--gold-soft)" : "var(--card)",
+            color: mode === "stylist" ? "var(--gold)" : "var(--text-sec)",
+          }}>{mode === "customer" ? "💈 Stylist" : "👤 Customer"}</button>
+          {mode === "customer" && (
+            <>
+              <button onClick={() => setView("mybookings")} style={hdrBtn} title="My Bookings">📋</button>
+              <button onClick={() => { setShowAI(!showAI); setAiResults(null); }} style={{ ...hdrBtn, background: showAI ? "var(--gold-soft)" : "var(--card)", color: showAI ? "var(--gold)" : "var(--text-sec)", border: showAI ? "1px solid var(--gold-border)" : "1px solid var(--border)" }} title="AI Match">🤖</button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* ═══ CONTENT ═══ */}
+      <div style={{ flex: 1, overflowY: "auto", WebkitOverflowScrolling: "touch" }}>
+        {/* ── HOME VIEW ── */}
+        {view === "home" && (
+          <div style={{ padding: "0 0 20px" }}>
+            {/* AI Style Matcher */}
+            {showAI && (
+              <div style={{ padding: 20, background: "linear-gradient(180deg, var(--gold-soft), transparent)", borderBottom: "1px solid var(--gold-border)", animation: "fadeUp 0.3s ease" }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: "var(--gold)", marginBottom: 8, fontFamily: "var(--font-display)" }}>🤖 AI Style Matcher</div>
+                <p style={{ fontSize: 13, color: "var(--text-sec)", lineHeight: 1.5, marginBottom: 12 }}>
+                  Describe the haircut you want and I'll find the best barbers for you.
+                </p>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <input ref={searchRef} value={aiQuery} onChange={e => setAiQuery(e.target.value)} onKeyDown={e => e.key === "Enter" && handleAISearch()}
+                    placeholder='e.g. "Low fade with beard lineup in Lekki"'
+                    style={{ ...inputStyle, flex: 1, fontSize: 14 }} />
+                  <button onClick={handleAISearch} style={{ padding: "0 20px", borderRadius: 12, border: "none", background: "var(--gold)", color: "#1a1207", fontWeight: 700, cursor: "pointer", fontSize: 16, fontFamily: "var(--font-display)" }}>→</button>
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+                  {["Skin fade today", "Affordable cut in Surulere", "Luxury beard grooming", "Cornrows in Lagos", "Kid's haircut Abuja"].map(q => (
+                    <button key={q} onClick={() => { setAiQuery(q); setTimeout(handleAISearch, 50); }} style={{
+                      padding: "5px 12px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--card)",
+                      color: "var(--text-sec)", fontSize: 11, cursor: "pointer", fontFamily: "var(--font)",
+                    }}>{q}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* AI Results */}
+            {aiResults && (
+              <div style={{ padding: 20 }}>
+                <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 14 }}>
+                  {aiResults.length > 0 ? `Found ${aiResults.length} barber${aiResults.length > 1 ? "s" : ""} matching "${aiQuery}"` : `No matches for "${aiQuery}". Try different keywords.`}
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                  {aiResults.map(({ barber, pct }) => (
+                    <BarberCard key={barber.id} barber={barber} matchScore={pct} onSelect={b => { setSelectedBarber(b); setView("profile"); }} />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Regular Browse (when no AI results) */}
+            {!aiResults && (
+              <>
+                {/* Hero */}
+                <div style={{ padding: "28px 20px 20px", background: "linear-gradient(180deg, rgba(212,160,23,0.06), transparent)" }}>
+                  <h1 style={{ fontSize: 28, fontFamily: "var(--font-display)", color: "var(--text)", lineHeight: 1.2, marginBottom: 6 }}>
+                    Find Your <span style={{ color: "var(--gold)" }}>Perfect Cut</span>
+                  </h1>
+                  <p style={{ fontSize: 14, color: "var(--text-sec)", lineHeight: 1.5 }}>Top barbers. Real availability. Book in seconds.</p>
+                </div>
+
+                {/* Search */}
+                <div style={{ padding: "0 20px 16px" }}>
+                  <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search barbers, styles, locations..."
+                    style={{ ...inputStyle, fontSize: 14 }} />
+                </div>
+
+                {/* Filters */}
+                <div style={{ padding: "0 20px 12px", display: "flex", gap: 8, overflowX: "auto" }}>
+                  <select value={filterStyle} onChange={e => setFilterStyle(e.target.value)} style={selectStyle}>
+                    <option>All Styles</option>
+                    {ALL_STYLES.map(s => <option key={s}>{s}</option>)}
+                  </select>
+                  <select value={filterLocation} onChange={e => setFilterLocation(e.target.value)} style={selectStyle}>
+                    {LOCATIONS.map(l => <option key={l}>{l}</option>)}
+                  </select>
+                  <select value={sortBy} onChange={e => setSortBy(e.target.value)} style={selectStyle}>
+                    <option value="rating">Top Rated</option>
+                    <option value="price">Lowest Price</option>
+                    <option value="reviews">Most Reviews</option>
+                  </select>
+                </div>
+
+                {/* Quick Style Pills */}
+                <div style={{ padding: "0 20px 16px", display: "flex", gap: 8, overflowX: "auto" }}>
+                  {["Low Fade", "Skin Fade", "Waves", "Beard Lineup", "Afro Sculpt", "Cornrows"].map(s => (
+                    <button key={s} onClick={() => setFilterStyle(filterStyle === s ? "All Styles" : s)} style={{
+                      padding: "8px 16px", borderRadius: 20, whiteSpace: "nowrap",
+                      border: `1px solid ${filterStyle === s ? "var(--gold)" : "var(--border)"}`,
+                      background: filterStyle === s ? "var(--gold-soft)" : "transparent",
+                      color: filterStyle === s ? "var(--gold)" : "var(--text-sec)",
+                      fontSize: 13, fontWeight: 500, cursor: "pointer", fontFamily: "var(--font)",
+                    }}>{s}</button>
+                  ))}
+                </div>
+
+                {/* Barber List */}
+                <div style={{ padding: "0 20px", display: "flex", flexDirection: "column", gap: 12 }}>
+                  <div style={{ fontSize: 12, color: "var(--muted)" }}>{filtered.length} barber{filtered.length !== 1 ? "s" : ""} available</div>
+                  {filtered.map(b => (
+                    <BarberCard key={b.id} barber={b} matchScore={0} onSelect={b => { setSelectedBarber(b); setView("profile"); }} />
+                  ))}
+                  {filtered.length === 0 && (
+                    <div style={{ textAlign: "center", padding: 40, color: "var(--muted)" }}>
+                      <div style={{ fontSize: 40, marginBottom: 12 }}>🔍</div>
+                      <p style={{ fontSize: 14 }}>No barbers match your filters. Try adjusting your search.</p>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* ── PROFILE VIEW ── */}
+        {view === "profile" && selectedBarber && (
+          <BarberProfile barber={selectedBarber} onBack={() => { setView("home"); }} onBook={handleBook} />
+        )}
+
+        {/* ── BOOKING VIEW ── */}
+        {view === "booking" && selectedBarber && selectedService && (
+          <BookingFlow barber={selectedBarber} service={selectedService} onBack={() => { setView("home"); setSelectedBarber(null); setSelectedService(null); }} onConfirm={handleConfirmBooking} />
+        )}
+
+        {/* ── MY BOOKINGS ── */}
+        {view === "mybookings" && (
+          <MyBookings bookings={bookings} onBack={() => setView("home")} />
+        )}
+
+        {/* ═══════════════════════════════════════════
+            STYLIST VIEWS
+           ═══════════════════════════════════════════ */}
+
+        {/* ── STYLIST: TODAY ── */}
+        {view === "s_today" && (() => {
+          const todayBookings = stylistBookings.filter(b => b.date === today()).sort((a, b) => a.time.localeCompare(b.time));
+          const todayEarnings = todayBookings.filter(b => b.status === "completed").reduce((s, b) => s + b.service.price, 0);
+          const pendingCount = todayBookings.filter(b => b.status === "pending").length;
+          const confirmedCount = todayBookings.filter(b => b.status === "confirmed").length;
+          return (
+            <div style={{ padding: 20, animation: "fadeUp 0.3s ease" }}>
+              {/* Welcome */}
+              <div style={{ marginBottom: 20 }}>
+                <h2 style={{ fontSize: 22, fontFamily: "var(--font-display)", color: "var(--text)", marginBottom: 4 }}>
+                  Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 17 ? "afternoon" : "evening"}, {myBarber.name.split(" ")[0]} ✂️
+                </h2>
+                <p style={{ fontSize: 13, color: "var(--text-sec)" }}>Here's your day at a glance.</p>
+              </div>
+
+              {/* Today's Stats */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 20 }}>
+                {[
+                  { label: "Today's Bookings", value: todayBookings.length, color: "var(--gold)" },
+                  { label: "Pending", value: pendingCount, color: "#f59e0b" },
+                  { label: "Today's Earnings", value: fmtNGN(todayEarnings), color: "#22c55e" },
+                ].map(s => (
+                  <div key={s.label} style={{ padding: 14, borderRadius: 14, background: "var(--card)", border: "1px solid var(--border)", textAlign: "center" }}>
+                    <div style={{ fontSize: 10, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 0.5 }}>{s.label}</div>
+                    <div style={{ fontSize: 20, fontWeight: 800, fontFamily: "var(--font-display)", color: s.color, marginTop: 4 }}>{s.value}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Today's Schedule */}
+              <h3 style={{ ...stepTitle, fontSize: 14 }}>📅 Today's Schedule</h3>
+              {todayBookings.length === 0 ? (
+                <div style={{ textAlign: "center", padding: 30, color: "var(--muted)", background: "var(--card)", borderRadius: 14, border: "1px solid var(--border)" }}>
+                  <div style={{ fontSize: 36, marginBottom: 8 }}>😎</div>
+                  <p style={{ fontSize: 14 }}>No bookings today. Enjoy the break!</p>
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {todayBookings.map(bk => (
+                    <div key={bk.id} style={{ padding: 16, borderRadius: 14, background: "var(--card)", border: `1px solid ${bk.status === "pending" ? "rgba(245,158,11,0.3)" : bk.status === "completed" ? "rgba(34,197,94,0.25)" : "var(--border)"}` }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                        <div>
+                          <div style={{ fontSize: 18, fontWeight: 700, fontFamily: "var(--font-display)", color: "var(--gold)" }}>{fmtTime(bk.time)}</div>
+                          <div style={{ fontSize: 15, fontWeight: 600, color: "var(--text)", marginTop: 4 }}>{bk.customerName}</div>
+                          <div style={{ fontSize: 13, color: "var(--text-sec)", marginTop: 2 }}>{bk.service.name} · {bk.service.duration}min</div>
+                          {bk.notes && <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4, fontStyle: "italic" }}>"{bk.notes}"</div>}
+                        </div>
+                        <div style={{ textAlign: "right" }}>
+                          <span style={{
+                            padding: "4px 10px", borderRadius: 8, fontSize: 11, fontWeight: 700,
+                            background: bk.status === "confirmed" ? "rgba(59,130,246,0.15)" : bk.status === "pending" ? "rgba(245,158,11,0.15)" : "rgba(34,197,94,0.15)",
+                            color: bk.status === "confirmed" ? "#60a5fa" : bk.status === "pending" ? "#f59e0b" : "#22c55e",
+                            textTransform: "uppercase",
+                          }}>{bk.status}</span>
+                          <div style={{ fontSize: 16, fontWeight: 700, color: "var(--gold)", marginTop: 8, fontFamily: "var(--font-display)" }}>{fmtNGN(bk.service.price)}</div>
+                        </div>
+                      </div>
+                      {bk.status === "pending" && (
+                        <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+                          <button onClick={() => setStylistBookings(prev => prev.map(b => b.id === bk.id ? { ...b, status: "confirmed" } : b))} style={{ flex: 1, padding: 10, borderRadius: 10, border: "none", background: "#22c55e", color: "white", fontWeight: 700, cursor: "pointer", fontFamily: "var(--font)", fontSize: 13 }}>✓ Accept</button>
+                          <button onClick={() => setStylistBookings(prev => prev.filter(b => b.id !== bk.id))} style={{ flex: 1, padding: 10, borderRadius: 10, border: "1px solid var(--border)", background: "transparent", color: "#ef4444", fontWeight: 600, cursor: "pointer", fontFamily: "var(--font)", fontSize: 13 }}>✕ Decline</button>
+                        </div>
+                      )}
+                      {bk.status === "confirmed" && (
+                        <button onClick={() => setStylistBookings(prev => prev.map(b => b.id === bk.id ? { ...b, status: "completed" } : b))} style={{ width: "100%", padding: 10, borderRadius: 10, border: "1px solid var(--gold-border)", background: "var(--gold-soft)", color: "var(--gold)", fontWeight: 700, cursor: "pointer", fontFamily: "var(--font)", fontSize: 13, marginTop: 12 }}>✅ Mark Complete</button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
+        {/* ── STYLIST: ALL BOOKINGS ── */}
+        {view === "s_bookings" && (
+          <div style={{ padding: 20, animation: "fadeUp 0.3s ease" }}>
+            <h2 style={{ fontSize: 18, fontFamily: "var(--font-display)", color: "var(--text)", marginBottom: 16 }}>📋 All Bookings</h2>
+            {/* Status filter */}
+            <div style={{ display: "flex", gap: 6, marginBottom: 16 }}>
+              {["all", "pending", "confirmed", "completed"].map(s => {
+                const count = s === "all" ? stylistBookings.length : stylistBookings.filter(b => b.status === s).length;
+                return (
+                  <button key={s} style={{
+                    padding: "6px 14px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--card)",
+                    color: "var(--text-sec)", fontSize: 12, cursor: "pointer", fontFamily: "var(--font)", textTransform: "capitalize",
+                  }}>{s} ({count})</button>
+                );
+              })}
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {stylistBookings.map(bk => (
+                <div key={bk.id} style={{ padding: 14, borderRadius: 14, background: "var(--card)", border: "1px solid var(--border)" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <div>
+                      <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)" }}>{bk.customerName}</div>
+                      <div style={{ fontSize: 12, color: "var(--text-sec)" }}>{bk.service.name}</div>
+                      <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>{fmtDate(bk.date)} · {fmtTime(bk.time)} · {bk.payMethod}</div>
+                    </div>
+                    <div style={{ textAlign: "right" }}>
+                      <span style={{
+                        padding: "3px 8px", borderRadius: 6, fontSize: 10, fontWeight: 700, textTransform: "uppercase",
+                        background: bk.status === "confirmed" ? "rgba(59,130,246,0.15)" : bk.status === "pending" ? "rgba(245,158,11,0.15)" : "rgba(34,197,94,0.15)",
+                        color: bk.status === "confirmed" ? "#60a5fa" : bk.status === "pending" ? "#f59e0b" : "#22c55e",
+                      }}>{bk.status}</span>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: "var(--gold)", marginTop: 6 }}>{fmtNGN(bk.service.price)}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── STYLIST: MANAGE SLOTS ── */}
+        {view === "s_slots" && (() => {
+          const dates = [...new Set(myBarber.slots.map(s => s.date))].slice(0, 10);
+          const daySlots = myBarber.slots.filter(s => s.date === selectedSlotDate).sort((a, b) => a.time.localeCompare(b.time));
+          const toggleSlot = (time) => {
+            setMyBarber(prev => ({
+              ...prev,
+              slots: prev.slots.map(s => s.date === selectedSlotDate && s.time === time ? { ...s, booked: !s.booked } : s)
+            }));
+          };
+          const openAll = () => {
+            setMyBarber(prev => ({
+              ...prev,
+              slots: prev.slots.map(s => s.date === selectedSlotDate ? { ...s, booked: false } : s)
+            }));
+          };
+          const closeAll = () => {
+            setMyBarber(prev => ({
+              ...prev,
+              slots: prev.slots.map(s => s.date === selectedSlotDate ? { ...s, booked: true } : s)
+            }));
+          };
+          const openCount = daySlots.filter(s => !s.booked).length;
+
+          return (
+            <div style={{ padding: 20, animation: "fadeUp 0.3s ease" }}>
+              <h2 style={{ fontSize: 18, fontFamily: "var(--font-display)", color: "var(--text)", marginBottom: 16 }}>🕐 Manage Availability</h2>
+
+              {/* Date selector */}
+              <div style={{ display: "flex", gap: 8, overflowX: "auto", marginBottom: 16, paddingBottom: 4 }}>
+                {dates.map(d => {
+                  const isToday = d === today();
+                  const open = myBarber.slots.filter(s => s.date === d && !s.booked).length;
+                  return (
+                    <button key={d} onClick={() => setSelectedSlotDate(d)} style={{
+                      padding: "10px 16px", borderRadius: 12, whiteSpace: "nowrap",
+                      border: `1px solid ${selectedSlotDate === d ? "var(--gold)" : "var(--border)"}`,
+                      background: selectedSlotDate === d ? "var(--gold-soft)" : "var(--card)",
+                      color: selectedSlotDate === d ? "var(--gold)" : "var(--text-sec)",
+                      cursor: "pointer", fontFamily: "var(--font)", textAlign: "center", minWidth: 80,
+                    }}>
+                      <div style={{ fontSize: 12, fontWeight: 700 }}>{isToday ? "Today" : fmtDate(d)}</div>
+                      <div style={{ fontSize: 10, color: open > 0 ? "#22c55e" : "var(--muted)", marginTop: 2 }}>{open} open</div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Bulk actions */}
+              <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+                <button onClick={openAll} style={{ flex: 1, padding: 10, borderRadius: 10, border: "1px solid rgba(34,197,94,0.3)", background: "rgba(34,197,94,0.1)", color: "#22c55e", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "var(--font)" }}>Open All Slots</button>
+                <button onClick={closeAll} style={{ flex: 1, padding: 10, borderRadius: 10, border: "1px solid rgba(239,68,68,0.3)", background: "rgba(239,68,68,0.1)", color: "#ef4444", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "var(--font)" }}>Close All Slots</button>
+              </div>
+
+              <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 12 }}>{openCount} of {daySlots.length} slots open · Tap to toggle</div>
+
+              {/* Time slots grid */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
+                {daySlots.map(s => (
+                  <button key={s.time} onClick={() => toggleSlot(s.time)} style={{
+                    padding: "14px 0", borderRadius: 12, cursor: "pointer", fontFamily: "var(--font)",
+                    border: `1px solid ${s.booked ? "rgba(239,68,68,0.3)" : "rgba(34,197,94,0.3)"}`,
+                    background: s.booked ? "rgba(239,68,68,0.08)" : "rgba(34,197,94,0.08)",
+                    color: s.booked ? "#ef4444" : "#22c55e", fontSize: 14, fontWeight: 600, textAlign: "center",
+                  }}>
+                    <div>{fmtTime(s.time)}</div>
+                    <div style={{ fontSize: 10, marginTop: 3 }}>{s.booked ? "CLOSED" : "OPEN"}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* ── STYLIST: SERVICES ── */}
+        {view === "s_services" && (
+          <div style={{ padding: 20, animation: "fadeUp 0.3s ease" }}>
+            <h2 style={{ fontSize: 18, fontFamily: "var(--font-display)", color: "var(--text)", marginBottom: 16 }}>💈 My Services</h2>
+
+            {/* Service list */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 20 }}>
+              {myBarber.services.map((svc, i) => (
+                <div key={i} style={{ padding: 16, borderRadius: 14, background: "var(--card)", border: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div>
+                    <div style={{ fontSize: 15, fontWeight: 600, color: "var(--text)" }}>{svc.name}</div>
+                    <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>{svc.duration} min</div>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <div style={{ fontSize: 16, fontWeight: 700, color: "var(--gold)", fontFamily: "var(--font-display)" }}>{fmtNGN(svc.price)}</div>
+                    <button onClick={() => {
+                      setMyBarber(prev => ({ ...prev, services: prev.services.filter((_, j) => j !== i) }));
+                    }} style={{ width: 30, height: 30, borderRadius: 8, border: "1px solid rgba(239,68,68,0.3)", background: "rgba(239,68,68,0.1)", color: "#ef4444", cursor: "pointer", fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Add new service */}
+            <div style={{ padding: 18, borderRadius: 16, background: "var(--card)", border: "1px dashed var(--gold-border)" }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "var(--gold)", marginBottom: 12, fontFamily: "var(--font-display)" }}>➕ Add New Service</div>
+              <input value={newService.name} onChange={e => setNewService(p => ({ ...p, name: e.target.value }))} placeholder="Service name" style={{ ...inputStyle, marginBottom: 10 }} />
+              <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
+                <input value={newService.price} onChange={e => setNewService(p => ({ ...p, price: e.target.value }))} placeholder="Price (₦)" type="number" style={{ ...inputStyle, flex: 1 }} />
+                <input value={newService.duration} onChange={e => setNewService(p => ({ ...p, duration: e.target.value }))} placeholder="Duration (min)" type="number" style={{ ...inputStyle, width: 130 }} />
+              </div>
+              <button onClick={() => {
+                if (!newService.name || !newService.price || !newService.duration) return;
+                setMyBarber(prev => ({
+                  ...prev,
+                  services: [...prev.services, { name: newService.name, price: Number(newService.price), duration: Number(newService.duration) }]
+                }));
+                setNewService({ name: "", price: "", duration: "" });
+              }} disabled={!newService.name || !newService.price || !newService.duration} style={{ ...primaryBtn, opacity: newService.name && newService.price && newService.duration ? 1 : 0.4 }}>Add Service</button>
+            </div>
+          </div>
+        )}
+
+        {/* ── STYLIST: EARNINGS ── */}
+        {view === "s_earnings" && (() => {
+          const completed = stylistBookings.filter(b => b.status === "completed");
+          const todayEarn = completed.filter(b => b.date === today()).reduce((s, b) => s + b.service.price, 0);
+          const thisWeek = completed.filter(b => {
+            const d = new Date(b.date + "T12:00:00");
+            return (Date.now() - d) < 7 * 86400000;
+          }).reduce((s, b) => s + b.service.price, 0);
+          const thisMonth = completed.reduce((s, b) => s + b.service.price, 0);
+          const totalBookings = stylistBookings.length;
+          const completionRate = totalBookings > 0 ? (completed.length / totalBookings * 100).toFixed(0) : 0;
+
+          // Earnings by service
+          const byService = {};
+          completed.forEach(b => {
+            byService[b.service.name] = (byService[b.service.name] || 0) + b.service.price;
+          });
+          const sortedServices = Object.entries(byService).sort((a, b) => b[1] - a[1]);
+          const maxSvc = sortedServices.length > 0 ? sortedServices[0][1] : 1;
+
+          return (
+            <div style={{ padding: 20, animation: "fadeUp 0.3s ease" }}>
+              <h2 style={{ fontSize: 18, fontFamily: "var(--font-display)", color: "var(--text)", marginBottom: 16 }}>💰 Earnings</h2>
+
+              {/* Revenue cards */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10, marginBottom: 20 }}>
+                {[
+                  { label: "Today", value: fmtNGN(todayEarn), color: "var(--gold)" },
+                  { label: "This Week", value: fmtNGN(thisWeek), color: "#22c55e" },
+                  { label: "All Time", value: fmtNGN(thisMonth), color: "#3b82f6" },
+                  { label: "Completion Rate", value: `${completionRate}%`, color: completionRate >= 80 ? "#22c55e" : "#f59e0b" },
+                ].map(s => (
+                  <div key={s.label} style={{ padding: 16, borderRadius: 14, background: "var(--card)", border: "1px solid var(--border)", textAlign: "center" }}>
+                    <div style={{ fontSize: 10, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 0.5 }}>{s.label}</div>
+                    <div style={{ fontSize: 22, fontWeight: 800, fontFamily: "var(--font-display)", color: s.color, marginTop: 4 }}>{s.value}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Earnings by service */}
+              {sortedServices.length > 0 && (
+                <>
+                  <h3 style={{ ...stepTitle, fontSize: 14 }}>📊 Revenue by Service</h3>
+                  {sortedServices.map(([name, amount]) => (
+                    <div key={name} style={{ marginBottom: 12 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                        <span style={{ fontSize: 13, color: "var(--text-sec)" }}>{name}</span>
+                        <span style={{ fontSize: 13, fontWeight: 700, color: "var(--gold)" }}>{fmtNGN(amount)}</span>
+                      </div>
+                      <div style={{ height: 4, background: "var(--surface)", borderRadius: 2, overflow: "hidden" }}>
+                        <div style={{ width: `${amount / maxSvc * 100}%`, height: "100%", background: "var(--gold)", borderRadius: 2 }} />
+                      </div>
+                    </div>
+                  ))}
+                </>
+              )}
+
+              {/* Recent payouts */}
+              <h3 style={{ ...stepTitle, fontSize: 14, marginTop: 24 }}>💸 Completed Sessions</h3>
+              {completed.length === 0 ? (
+                <p style={{ color: "var(--muted)", fontSize: 14 }}>No completed sessions yet.</p>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {completed.slice(0, 10).map(b => (
+                    <div key={b.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", borderRadius: 12, background: "var(--card)", border: "1px solid var(--border)" }}>
+                      <div>
+                        <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text)" }}>{b.customerName}</div>
+                        <div style={{ fontSize: 11, color: "var(--muted)" }}>{b.service.name} · {fmtDate(b.date)}</div>
+                      </div>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: "#22c55e" }}>+{fmtNGN(b.service.price)}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
+        {/* ── STYLIST: PROFILE ── */}
+        {view === "s_profile" && (
+          <div style={{ padding: 20, animation: "fadeUp 0.3s ease" }}>
+            <h2 style={{ fontSize: 18, fontFamily: "var(--font-display)", color: "var(--text)", marginBottom: 20 }}>👤 My Profile</h2>
+
+            {/* Avatar & Stats */}
+            <div style={{ textAlign: "center", padding: 24, borderRadius: 16, background: "linear-gradient(135deg, var(--gold-soft), transparent)", border: "1px solid var(--gold-border)", marginBottom: 20 }}>
+              <div style={{ width: 80, height: 80, borderRadius: 20, background: "var(--card)", border: "2px solid var(--gold)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 40, margin: "0 auto" }}>{myBarber.avatar}</div>
+              <h3 style={{ fontSize: 20, fontFamily: "var(--font-display)", color: "var(--text)", marginTop: 12 }}>{myBarber.name}</h3>
+              <div style={{ fontSize: 13, color: "var(--text-sec)" }}>{myBarber.shop}</div>
+              <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 2 }}>📍 {myBarber.location}</div>
+              <div style={{ display: "flex", justifyContent: "center", gap: 20, marginTop: 16 }}>
+                <div><div style={{ fontSize: 20, fontWeight: 800, fontFamily: "var(--font-display)", color: "var(--gold)" }}>{myBarber.rating}</div><div style={{ fontSize: 10, color: "var(--muted)" }}>Rating</div></div>
+                <div><div style={{ fontSize: 20, fontWeight: 800, fontFamily: "var(--font-display)", color: "var(--text)" }}>{myBarber.reviews}</div><div style={{ fontSize: 10, color: "var(--muted)" }}>Reviews</div></div>
+                <div><div style={{ fontSize: 20, fontWeight: 800, fontFamily: "var(--font-display)", color: "var(--text)" }}>{myBarber.yearsExp}yr</div><div style={{ fontSize: 10, color: "var(--muted)" }}>Experience</div></div>
+              </div>
+            </div>
+
+            {/* Editable fields */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div>
+                <label style={labelStyle}>Shop Name</label>
+                <input value={myBarber.shop} onChange={e => setMyBarber(p => ({ ...p, shop: e.target.value }))} style={inputStyle} />
+              </div>
+              <div>
+                <label style={labelStyle}>Location</label>
+                <input value={myBarber.location} onChange={e => setMyBarber(p => ({ ...p, location: e.target.value }))} style={inputStyle} />
+              </div>
+              <div>
+                <label style={labelStyle}>Bio</label>
+                <textarea value={myBarber.bio} onChange={e => setMyBarber(p => ({ ...p, bio: e.target.value }))} rows={3} style={{ ...inputStyle, resize: "none", fontFamily: "var(--font)" }} />
+              </div>
+              <div>
+                <label style={labelStyle}>Styles You Offer</label>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  {ALL_STYLES.map(s => {
+                    const active = myBarber.styles.includes(s);
+                    return (
+                      <button key={s} onClick={() => {
+                        setMyBarber(p => ({
+                          ...p,
+                          styles: active ? p.styles.filter(x => x !== s) : [...p.styles, s]
+                        }));
+                      }} style={{
+                        padding: "6px 14px", borderRadius: 20, fontSize: 12, cursor: "pointer", fontFamily: "var(--font)",
+                        border: `1px solid ${active ? "var(--gold)" : "var(--border)"}`,
+                        background: active ? "var(--gold-soft)" : "var(--card)",
+                        color: active ? "var(--gold)" : "var(--text-sec)", fontWeight: active ? 700 : 400,
+                      }}>{s}</button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div>
+                <label style={labelStyle}>Payment Methods Accepted</label>
+                <div style={{ display: "flex", gap: 8 }}>
+                  {["Transfer", "Card", "Cash"].map(m => {
+                    const active = myBarber.paymentMethods.includes(m);
+                    return (
+                      <button key={m} onClick={() => {
+                        setMyBarber(p => ({
+                          ...p,
+                          paymentMethods: active ? p.paymentMethods.filter(x => x !== m) : [...p.paymentMethods, m]
+                        }));
+                      }} style={{
+                        flex: 1, padding: 12, borderRadius: 12, fontSize: 13, cursor: "pointer", fontFamily: "var(--font)",
+                        border: `1px solid ${active ? "var(--gold)" : "var(--border)"}`,
+                        background: active ? "var(--gold-soft)" : "var(--card)",
+                        color: active ? "var(--gold)" : "var(--text-sec)", fontWeight: active ? 700 : 400,
+                      }}>{m === "Transfer" ? "🏦" : m === "Card" ? "💳" : "💵"} {m}</button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Verified badge */}
+            <div style={{ marginTop: 20, padding: 16, borderRadius: 14, background: "var(--card)", border: "1px solid var(--border)", display: "flex", alignItems: "center", gap: 12 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: myBarber.verified ? "rgba(34,197,94,0.15)" : "rgba(245,158,11,0.15)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>{myBarber.verified ? "✅" : "⏳"}</div>
+              <div>
+                <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text)" }}>{myBarber.verified ? "Verified Barber" : "Verification Pending"}</div>
+                <div style={{ fontSize: 12, color: "var(--muted)" }}>{myBarber.verified ? "Your profile is verified and trusted" : "Submit documents to get verified"}</div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ═══ BOTTOM NAV ═══ */}
+      <div style={{
+        display: "flex", borderTop: "1px solid var(--border)", background: "var(--bg)", flexShrink: 0,
+        paddingBottom: "env(safe-area-inset-bottom, 0px)",
+      }}>
+        {mode === "customer" ? (
+          <>
+            {[
+              { key: "home", icon: "🏠", label: "Discover" },
+              { key: "ai", icon: "🤖", label: "AI Match" },
+              { key: "mybookings", icon: "📋", label: "Bookings" },
+            ].map(tab => (
+              <button key={tab.key} onClick={() => {
+                if (tab.key === "ai") { setView("home"); setShowAI(true); }
+                else { setView(tab.key); setShowAI(false); setAiResults(null); }
+              }} style={{
+                flex: 1, padding: "10px 0", display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
+                background: "transparent", border: "none", cursor: "pointer",
+                color: (view === tab.key || (tab.key === "ai" && showAI)) ? "var(--gold)" : "var(--muted)", fontSize: 18,
+              }}>
+                <span>{tab.icon}</span>
+                <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: 0.5 }}>{tab.label}</span>
+              </button>
+            ))}
+          </>
+        ) : (
+          <>
+            {[
+              { key: "s_today", icon: "📅", label: "Today" },
+              { key: "s_bookings", icon: "📋", label: "Bookings" },
+              { key: "s_slots", icon: "🕐", label: "Slots" },
+              { key: "s_services", icon: "💈", label: "Services" },
+              { key: "s_earnings", icon: "💰", label: "Earnings" },
+              { key: "s_profile", icon: "👤", label: "Profile" },
+            ].map(tab => (
+              <button key={tab.key} onClick={() => setView(tab.key)} style={{
+                flex: 1, padding: "10px 0", display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
+                background: "transparent", border: "none", cursor: "pointer",
+                color: view === tab.key ? "var(--gold)" : "var(--muted)", fontSize: 16,
+              }}>
+                <span>{tab.icon}</span>
+                <span style={{ fontSize: 9, fontWeight: 600, letterSpacing: 0.3 }}>{tab.label}</span>
+              </button>
+            ))}
+          </>
+        )}
+      </div>
+      </>
+      )}
+    </div>
+  );
+}
+
+/* ═══ SHARED STYLES ═══ */
+const inputStyle = { width: "100%", padding: "13px 16px", background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, color: "var(--text)", fontSize: 16, fontFamily: "var(--font)" };
+const selectStyle = { padding: "8px 12px", borderRadius: 10, border: "1px solid var(--border)", background: "var(--card)", color: "var(--text-sec)", fontSize: 12, fontFamily: "var(--font)", cursor: "pointer", WebkitAppearance: "none" };
+const primaryBtn = { width: "100%", padding: "16px", background: "linear-gradient(135deg, #D4A017, #b8860b)", border: "none", borderRadius: 14, color: "#1a1207", fontSize: 16, fontWeight: 700, fontFamily: "var(--font-display)", cursor: "pointer", letterSpacing: 0.5 };
+const hdrBtn = { width: 38, height: 38, borderRadius: 10, border: "1px solid var(--border)", background: "var(--card)", fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text-sec)" };
+const backBtn = { background: "none", border: "1px solid var(--border)", borderRadius: 10, padding: "8px 14px", color: "var(--text-sec)", cursor: "pointer", fontSize: 14, fontFamily: "var(--font)" };
+const stepTitle = { fontSize: 16, fontFamily: "var(--font-display)", color: "var(--text)", marginBottom: 14 };
+const labelStyle = { display: "block", fontSize: 12, color: "var(--muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 };
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(React.createElement(TrimBook));
+  </script>
+</body>
+</html>
